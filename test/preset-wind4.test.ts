@@ -4,6 +4,7 @@ import { createRemToPxProcessor } from '@unocss/preset-wind4/utils'
 import parserCSS from 'prettier/parser-postcss'
 import prettier from 'prettier/standalone'
 import { describe, expect, it } from 'vitest'
+import { font } from '../packages-presets/preset-wind4/src/theme/font'
 import { presetWind4Targets } from './assets/preset-wind4-targets'
 
 describe('preset-wind4', () => {
@@ -147,6 +148,43 @@ describe('preset-wind4', () => {
       .md\\:scrollbar-gutter-stable{scrollbar-gutter:stable;}
       }"
     `)
+  })
+
+  it('font family utilities fall back when theme variables are unavailable', async () => {
+    const uno = await createGenerator({
+      presets: [
+        presetWind4({
+          preflights: {
+            reset: false,
+            theme: false,
+          },
+        }),
+      ],
+    })
+
+    const { css } = await uno.generate('font-sans font-serif font-mono', { preflights: false })
+
+    for (const name of ['sans', 'serif', 'mono'] as const)
+      expect(css).toContain(`.font-${name}{font-family:var(--font-${name},${font[name]});}`)
+
+    const customUno = await createGenerator({
+      theme: {
+        font: {
+          sans: '"Custom Sans",sans-serif',
+        },
+      },
+      presets: [
+        presetWind4({
+          preflights: {
+            reset: false,
+            theme: false,
+          },
+        }),
+      ],
+    })
+    const { css: customCss } = await customUno.generate('font-sans', { preflights: false })
+
+    expect(customCss).toContain('.font-sans{font-family:var(--font-sans,"Custom Sans",sans-serif);}')
   })
 
   it('fully theme prefight', async () => {

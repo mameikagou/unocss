@@ -20,8 +20,9 @@ export function themeTracking(key: string, props: Arrayable<string> = 'DEFAULT')
   }
 }
 
-export function generateThemeVariable(key: string, props: Arrayable<string>) {
-  return `var(--${key}-${toArray(props).join('-')})`
+export function generateThemeVariable(key: string, props: Arrayable<string>, fallback?: string) {
+  const variable = `--${key}-${toArray(props).join('-')}`
+  return fallback == null ? `var(${variable})` : `var(${variable},${fallback})`
 }
 
 export function detectThemeValue(value: string, theme: Theme) {
